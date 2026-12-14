@@ -1,0 +1,133 @@
+{
+  "window_id": "W011",
+  "level": "L1",
+  "repetition": 1,
+  "window": {
+    "window_id": "W011",
+    "start": "2026-12-12T21:14:00Z",
+    "end": "2026-12-12T21:24:00Z"
+  },
+  "provider": "anthropic",
+  "model_id": "claude-haiku-5-5",
+  "temperature": "model default",
+  "started": "2026-12-12T21:26:36Z",
+  "latency_s": 182.67,
+  "answer": {
+    "anomaly": true,
+    "root_cause_layer": "CONFIG",
+    "function": "lambda-rca-bench-CompressionFunction-kTL7GSn74As8",
+    "candidates": [
+      "OUTPUT_BUCKET environment variable",
+      "CompressionFunction environment configuration (OUTPUT_BUCKET)",
+      "IaC template OUTPUT_BUCKET value for CompressionFunction"
+    ],
+    "explanation": "From 21:14:02Z onward, CompressionFunction fails on every invocation (about 370 errors in the window) with NoSuchBucket on s3:PutObject to OUTPUT_BUCKET, which means the configured bucket name does not exist. The error is NoSuchBucket rather than AccessDenied, so this is not an IAM problem. The other three functions show no errors. The function logged no errors in the 3 hours before the window, so the fault started at the window boundary. That points to a live configuration change to the OUTPUT_BUCKET environment variable. I could not read the Lambda configuration or the IaC template directly, so the exact artifact is not confirmed."
+  },
+  "valid": true,
+  "parse_error": null,
+  "error": null,
+  "raw_text": "{\"anomaly\": true,\n \"root_cause_layer\": \"CONFIG\",\n \"function\": \"lambda-rca-bench-CompressionFunction-kTL7GSn74As8\",\n \"candidates\": [\"OUTPUT_BUCKET environment variable\", \"CompressionFunction environment configuration (OUTPUT_BUCKET)\", \"IaC template OUTPUT_BUCKET value for CompressionFunction\"],\n \"explanation\": \"From 21:14:02Z onward, CompressionFunction fails on every invocation (about 370 errors in the window) with NoSuchBucket on s3:PutObject to OUTPUT_BUCKET, which means the configured bucket name does not exist. The error is NoSuchBucket rather than AccessDenied, so this is not an IAM problem. The other three functions show no errors. The function logged no errors in the 3 hours before the window, so the fault started at the window boundary. That points to a live configuration change to the OUTPUT_BUCKET environment variable. I could not read the Lambda configuration or the IaC template directly, so the exact artifact is not confirmed.\"}\n",
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 2742,
+    "cache_read_input_tokens": 184854,
+    "cache_write_input_tokens": 83139,
+    "total_tokens": 270745
+  },
+  "tools_available": [
+    "analyze_log_group",
+    "analyze_metric",
+    "cancel_logs_insight_query",
+    "describe_log_groups",
+    "execute_cwl_insights_batch",
+    "execute_log_insights_query",
+    "execute_promql_query",
+    "execute_promql_range_query",
+    "get_active_alarms",
+    "get_alarm_history",
+    "get_logs_insight_query_results",
+    "get_metric_data",
+    "get_metric_metadata",
+    "get_promql_label_values",
+    "get_promql_labels",
+    "get_promql_series",
+    "get_recommended_metric_alarms",
+    "recommend_indexes_account",
+    "recommend_indexes_loggroup"
+  ],
+  "tool_calls": [
+    {
+      "id": "toolu_01QAgKBsmtgB4KEAFyNQ1dKA",
+      "name": "execute_cwl_insights_batch",
+      "input": {
+        "log_group_names": [
+          "/aws/lambda/lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ",
+          "/aws/lambda/lambda-rca-bench-UploaderFunction-f4370rn3xmWQ",
+          "/aws/lambda/lambda-rca-bench-ThumbnailerFunction-j15TC8zuzVoB",
+          "/aws/lambda/lambda-rca-bench-CompressionFunction-kTL7GSn74As8"
+        ],
+        "regions": [
+          "eu-north-1"
+        ],
+        "start_time": "2026-12-12T21:14:00+00:00",
+        "end_time": "2026-12-12T21:24:00+00:00",
+        "query_string": "fields @timestamp, @logStream, @message | filter @message like /(?i)(error|exception|denied|timeout|task timed out|memory|unauthorized|AccessDenied)/ | sort @timestamp asc | limit 100"
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"summary\": {\n    \"total_log_groups\": 4,\n    \"total_regions\": 1,\n    \"total_chunks\": 1,\n    \"successful_chunks\": 1,\n    \"retried_chunks\": 0,\n    \"re_chunked\": 0,\n    \"failed_chunks\": 0,\n    \"total_records_returned\": 100,\n    \"warnings\": []\n  },\n  \"results\": [\n    {\n      \"@timestamp\": \"2026-12-12 21:14:00.217\",\n      \"@logStream\": \"2026/12/12/[$LATEST]a2593ad2329c49959845af43bb055fb9\",\n      \"@message\": \"REPORT RequestId: 4d7cc752-c0b0-4e5b-8211-f987711ab750\\tDuration: 88.25 ms\\tBilled Durati",
+        "chars": 78488
+      }
+    },
+    {
+      "id": "toolu_016m7YHqrJ1Qqbq7KFAnc8re",
+      "name": "execute_log_insights_query",
+      "input": {
+        "log_group_identifiers": [
+          "/aws/lambda/lambda-rca-bench-CompressionFunction-kTL7GSn74As8"
+        ],
+        "start_time": "2026-12-12T21:14:00+00:00",
+        "end_time": "2026-12-12T21:24:00+00:00",
+        "query_string": "fields @timestamp, @message | filter @message not like /REPORT/ | stats count(*) as n by substr(@message,0,160) as msg | sort n desc | limit 30",
+        "region": "eu-north-1"
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"queryId\": \"1f432b16-685b-4c58-9804-bbc3a9f4f2e2\",\n  \"status\": \"Complete\",\n  \"statistics\": {\n    \"recordsMatched\": 1117.0,\n    \"recordsScanned\": 1600.0,\n    \"estimatedRecordsSkipped\": 0.0,\n    \"bytesScanned\": 441586.0,\n    \"estimatedBytesSkipped\": 0.0,\n    \"logGroupsScanned\": 1.0,\n    \"resultCount\": 30.0\n  },\n  \"results\": [\n    {\n      \"msg\": \"[ERROR] NoSuchBucket: An error occurred (NoSuchBucket) when calling the PutObject operation: The specified bucket does not exist\\nTraceback (most rece",
+        "chars": 3739
+      }
+    },
+    {
+      "id": "toolu_013oQ9QeD4YKoo3xjmoy2PN4",
+      "name": "describe_log_groups",
+      "input": {
+        "log_group_name_prefix": "/aws/lambda/lambda-rca-bench",
+        "region": "eu-north-1"
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"log_group_metadata\": [\n    {\n      \"logGroupName\": \"/aws/lambda/lambda-rca-bench-CompressionFunction-kTL7GSn74As8\",\n      \"creationTime\": \"2026-10-17T14:23:46.810000+00:00\",\n      \"retentionInDays\": null,\n      \"metricFilterCount\": 0,\n      \"storedBytes\": 24279045,\n      \"kmsKeyId\": null,\n      \"dataProtectionStatus\": null,\n      \"inheritedProperties\": [],\n      \"logGroupClass\": \"STANDARD\",\n      \"logGroupArn\": \"arn:aws:logs:eu-north-1:708553018645:log-group:/aws/lambda/lambda-rca-bench-Com",
+        "chars": 2081
+      }
+    },
+    {
+      "id": "toolu_01YQ42VrKhCaQsz1AksSJvQC",
+      "name": "execute_log_insights_query",
+      "input": {
+        "log_group_identifiers": [
+          "/aws/lambda/lambda-rca-bench-CompressionFunction-kTL7GSn74As8"
+        ],
+        "start_time": "2026-12-12T18:00:00+00:00",
+        "end_time": "2026-12-12T21:14:00+00:00",
+        "query_string": "fields @timestamp, @message | filter @message like /ERROR|NoSuchBucket|AccessDenied/ | stats count(*) as n, min(@timestamp) as firstSeen, max(@timestamp) as lastSeen by substr(@message,0,80) as msg | limit 20",
+        "region": "eu-north-1"
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"queryId\": \"4f42c4cd-2d1d-4127-90a6-e8a7e5724994\",\n  \"status\": \"Complete\",\n  \"statistics\": {\n    \"recordsMatched\": 0.0,\n    \"recordsScanned\": 23088.0,\n    \"estimatedRecordsSkipped\": 0.0,\n    \"bytesScanned\": 2786542.0,\n    \"estimatedBytesSkipped\": 0.0,\n    \"logGroupsScanned\": 1.0,\n    \"resultCount\": 0.0\n  },\n  \"results\": []\n}",
+        "chars": 330
+      }
+    }
+  ],
+  "prompt_chars": 385
+}

@@ -1,0 +1,8 @@
+{
+  "window_id": "W001",
+  "started": "2026-12-12T14:23:53Z",
+  "finished": "2026-12-12T14:24:08Z",
+  "stack_drift_status": "IN_SYNC",
+  "detection_status": "DETECTION_COMPLETE",
+  "drifted_resources": []
+}

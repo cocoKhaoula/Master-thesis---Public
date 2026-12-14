@@ -1,0 +1,156 @@
+{
+  "window_id": "W002",
+  "level": "L1",
+  "repetition": 2,
+  "window": {
+    "window_id": "W002",
+    "start": "2026-12-12T14:58:57Z",
+    "end": "2026-12-12T15:08:57Z"
+  },
+  "provider": "anthropic",
+  "model_id": "claude-haiku-5-5",
+  "temperature": "model default",
+  "started": "2026-12-12T15:16:36Z",
+  "latency_s": 192.89,
+  "answer": {
+    "anomaly": true,
+    "root_cause_layer": "CONFIG",
+    "function": "lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ",
+    "candidates": [
+      "TABLE_NAME environment variable on lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ (set to 'missing-table')",
+      "dynamodb:PutItem grant on lambda-rca-bench-CrudApiRole-yMmCSPkJv9jm (scoped to the intended table, not 'missing-table')",
+      "IaC template Environment/TABLE_NAME value for CrudApiFunction"
+    ],
+    "explanation": "CrudApiFunction logged 323 AccessDeniedException errors on dynamodb:PutItem against table 'missing-table' in the window (482 total since 14:07:11Z, all on the same resource). Every failure targets that one table name, and no other table name appears in the logs. The function version stayed at $LATEST throughout, so the change happened outside the code path. IAM evaluation runs before any existence check, so a role policy scoped to the intended table would produce exactly this denial. The most likely cause is a wrong TABLE_NAME environment variable pointing at a nonexistent table. The exact role policy and template contents could not be read with the tools available, so the IAM and IAC candidates are secondary and unverified. The other three functions showed no errors in the window."
+  },
+  "valid": true,
+  "parse_error": null,
+  "error": null,
+  "raw_text": "```json\n{\"anomaly\": true,\n \"root_cause_layer\": \"CONFIG\",\n \"function\": \"lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ\",\n \"candidates\": [\"TABLE_NAME environment variable on lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ (set to 'missing-table')\", \"dynamodb:PutItem grant on lambda-rca-bench-CrudApiRole-yMmCSPkJv9jm (scoped to the intended table, not 'missing-table')\", \"IaC template Environment/TABLE_NAME value for CrudApiFunction\"],\n \"explanation\": \"CrudApiFunction logged 323 AccessDeniedException errors on dynamodb:PutItem against table 'missing-table' in the window (482 total since 14:07:11Z, all on the same resource). Every failure targets that one table name, and no other table name appears in the logs. The function version stayed at $LATEST throughout, so the change happened outside the code path. IAM evaluation runs before any existence check, so a role policy scoped to the intended table would produce exactly this denial. The most likely cause is a wrong TABLE_NAME environment variable pointing at a nonexistent table. The exact role policy and template contents could not be read with the tools available, so the IAM and IAC candidates are secondary and unverified. The other three functions showed no errors in the window.\"}\n```\n",
+  "usage": {
+    "input_tokens": 12,
+    "output_tokens": 4453,
+    "cache_read_input_tokens": 305774,
+    "cache_write_input_tokens": 64014,
+    "total_tokens": 374253
+  },
+  "tools_available": [
+    "analyze_log_group",
+    "analyze_metric",
+    "cancel_logs_insight_query",
+    "describe_log_groups",
+    "execute_cwl_insights_batch",
+    "execute_log_insights_query",
+    "execute_promql_query",
+    "execute_promql_range_query",
+    "get_active_alarms",
+    "get_alarm_history",
+    "get_logs_insight_query_results",
+    "get_metric_data",
+    "get_metric_metadata",
+    "get_promql_label_values",
+    "get_promql_labels",
+    "get_promql_series",
+    "get_recommended_metric_alarms",
+    "recommend_indexes_account",
+    "recommend_indexes_loggroup"
+  ],
+  "tool_calls": [
+    {
+      "id": "toolu_012DxfH2PxFoUE9kuQMXWTVP",
+      "name": "execute_cwl_insights_batch",
+      "input": {
+        "log_group_names": [
+          "/aws/lambda/lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ",
+          "/aws/lambda/lambda-rca-bench-UploaderFunction-f4370rn3xmWQ",
+          "/aws/lambda/lambda-rca-bench-ThumbnailerFunction-j15TC8zuzVoB",
+          "/aws/lambda/lambda-rca-bench-CompressionFunction-kTL7GSn74As8"
+        ],
+        "regions": [
+          "eu-north-1"
+        ],
+        "start_time": "2026-12-12T14:58:57Z",
+        "end_time": "2026-12-12T15:08:57Z",
+        "query_string": "fields @logStream, @message | filter @message like /(?i)(error|exception|denied|unauthorized|timeout|task timed out|memory|AccessDenied|Forbidden)/ | sort @timestamp desc | limit 100"
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"summary\": {\n    \"total_log_groups\": 4,\n    \"total_regions\": 1,\n    \"total_chunks\": 1,\n    \"successful_chunks\": 1,\n    \"retried_chunks\": 0,\n    \"re_chunked\": 0,\n    \"failed_chunks\": 0,\n    \"total_records_returned\": 100,\n    \"warnings\": []\n  },\n  \"results\": [\n    {\n      \"@logStream\": \"2026/12/12/[$LATEST]47a4ea7925e24dacb606e2a2cced75a9\",\n      \"@message\": \"REPORT RequestId: 0131dd39-4fc2-4fc6-ad05-4ee7c002001f\\tDuration: 92.00 ms\\tBilled Duration: 93 ms\\tMemory Size: 1024 MB\\tMax Memory Use",
+        "chars": 91824
+      }
+    },
+    {
+      "id": "toolu_01RfEngnHPC1cT3JjYTCLp5Q",
+      "name": "execute_log_insights_query",
+      "input": {
+        "log_group_names": [
+          "/aws/lambda/lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ"
+        ],
+        "start_time": "2026-12-12T14:58:57Z",
+        "end_time": "2026-12-12T15:08:57Z",
+        "query_string": "fields @timestamp, @message | filter @message not like /REPORT/ | parse @message /table\\/(?<table>[^ \\\"]+)/ | stats count(*) as n by table, substr(@message,0,60) | sort n desc | limit 20",
+        "limit": 20
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"queryId\": \"105d33f4-a79d-41d9-8ba0-dc0fd23847a9\",\n  \"status\": \"Complete\",\n  \"statistics\": {\n    \"recordsMatched\": 970.0,\n    \"recordsScanned\": 1468.0,\n    \"estimatedRecordsSkipped\": 0.0,\n    \"bytesScanned\": 646671.0,\n    \"estimatedBytesSkipped\": 0.0,\n    \"logGroupsScanned\": 1.0,\n    \"resultCount\": 20.0\n  },\n  \"results\": [\n    {\n      \"table\": \"missing-table\",\n      \"substr(@message,0,60)\": \"[ERROR] ClientError: An error occurred (AccessDeniedExceptio\",\n      \"n\": \"323\"\n    },\n    {\n      \"s",
+        "chars": 2743
+      }
+    },
+    {
+      "id": "toolu_01DuXhkvpoVxDaiuc4PdFX5y",
+      "name": "execute_log_insights_query",
+      "input": {
+        "log_group_names": [
+          "/aws/lambda/lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ"
+        ],
+        "start_time": "2026-12-12T14:30:00Z",
+        "end_time": "2026-12-12T14:58:57Z",
+        "query_string": "fields @timestamp, @message | filter @message like /ERROR|AccessDenied|PutItem/ | stats count(*) as n by bin(5m) | limit 20",
+        "limit": 20
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"queryId\": \"18790850-3863-4765-93fa-c3c53156f887\",\n  \"status\": \"Complete\",\n  \"statistics\": {\n    \"recordsMatched\": 4.0,\n    \"recordsScanned\": 3028.0,\n    \"estimatedRecordsSkipped\": 0.0,\n    \"bytesScanned\": 390649.0,\n    \"estimatedBytesSkipped\": 0.0,\n    \"logGroupsScanned\": 1.0,\n    \"resultCount\": 1.0\n  },\n  \"results\": [\n    {\n      \"bin(5m)\": \"2026-12-12 14:55:00.000\",\n      \"n\": \"4\"\n    }\n  ]\n}",
+        "chars": 402
+      }
+    },
+    {
+      "id": "toolu_01FtUMR1iFShwKDVp8BWnjXK",
+      "name": "execute_log_insights_query",
+      "input": {
+        "log_group_names": [
+          "/aws/lambda/lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ"
+        ],
+        "start_time": "2026-12-12T10:00:00Z",
+        "end_time": "2026-12-12T15:08:57Z",
+        "query_string": "fields @timestamp, @message | filter @message like /table|TABLE|arn:aws:dynamodb|Version|ResourceNotFound|Environment/ | parse @message /arn:aws:dynamodb:[^:]+:[^:]+:table\\/(?<tbl>[^ \\\"]+)/ | stats count(*) as n by tbl | limit 20",
+        "limit": 20
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"queryId\": \"c32b74e2-7779-4c33-986b-95651240cf9a\",\n  \"status\": \"Complete\",\n  \"statistics\": {\n    \"recordsMatched\": 4299.0,\n    \"recordsScanned\": 11983.0,\n    \"estimatedRecordsSkipped\": 0.0,\n    \"bytesScanned\": 2110559.0,\n    \"estimatedBytesSkipped\": 0.0,\n    \"logGroupsScanned\": 1.0,\n    \"resultCount\": 2.0\n  },\n  \"results\": [\n    {\n      \"tbl\": \"missing-table\",\n      \"n\": \"482\"\n    },\n    {\n      \"n\": \"3817\"\n    }\n  ]\n}",
+        "chars": 426
+      }
+    },
+    {
+      "id": "toolu_01B8apJ84o6nVEe2UPPaEZvg",
+      "name": "execute_log_insights_query",
+      "input": {
+        "log_group_names": [
+          "/aws/lambda/lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ"
+        ],
+        "start_time": "2026-12-12T12:00:00Z",
+        "end_time": "2026-12-12T15:08:57Z",
+        "query_string": "fields @timestamp, @message | filter @message like /ERROR|START RequestId/ | parse @message /Version: (?<ver>\\S+)/ | stats count(*) as n, min(@timestamp) as first, max(@timestamp) as last by ver, substr(@message,0,6) as kind | limit 20",
+        "limit": 20
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"queryId\": \"957f250d-c9ee-4286-9625-70620791c839\",\n  \"status\": \"Complete\",\n  \"statistics\": {\n    \"recordsMatched\": 4286.0,\n    \"recordsScanned\": 11983.0,\n    \"estimatedRecordsSkipped\": 0.0,\n    \"bytesScanned\": 2110559.0,\n    \"estimatedBytesSkipped\": 0.0,\n    \"logGroupsScanned\": 1.0,\n    \"resultCount\": 2.0\n  },\n  \"results\": [\n    {\n      \"kind\": \"[ERROR\",\n      \"n\": \"482\",\n      \"first\": \"2026-12-12 14:07:11.109\",\n      \"last\": \"2026-12-12 15:08:57.786\"\n    },\n    {\n      \"ver\": \"$LATEST\",\n  ",
+        "chars": 634
+      }
+    }
+  ],
+  "prompt_chars": 385
+}

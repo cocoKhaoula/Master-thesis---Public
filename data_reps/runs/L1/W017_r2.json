@@ -1,0 +1,361 @@
+{
+  "window_id": "W017",
+  "level": "L1",
+  "repetition": 2,
+  "window": {
+    "window_id": "W017",
+    "start": "2026-12-13T09:48:52Z",
+    "end": "2026-12-13T09:58:52Z"
+  },
+  "provider": "anthropic",
+  "model_id": "claude-haiku-5-5",
+  "temperature": "model default",
+  "started": "2026-12-13T10:06:19Z",
+  "latency_s": 188.38,
+  "answer": {
+    "anomaly": true,
+    "root_cause_layer": "CONFIG",
+    "function": "lambda-rca-bench-CompressionFunction-kTL7GSn74As8",
+    "candidates": [
+      "ReservedConcurrentExecutions on lambda-rca-bench-CompressionFunction-kTL7GSn74As8",
+      "ReservedConcurrentExecutions property for CompressionFunction in the application IaC template",
+      "Account-level unreserved concurrency headroom for eu-north-1"
+    ],
+    "explanation": "CompressionFunction was throttled continuously from 09:48 to 09:58 (Throttles 1 to 41 per minute, about 300 in total). Its ConcurrentExecutions stayed flat at 1 while it was invoked about 39 times per minute, with no errors or timeouts. Concurrency is pinned at a ceiling of 1, which points to a reserved concurrency of 1 rather than load. The other three functions had zero throttles and zero errors, no alarms were active, and memory and duration were normal. Log data showed no error lines, so the cause is the configured limit. I could not read the Lambda configuration or IaC template directly with the tools available, so the first candidate is inferred from the metrics and needs confirmation against the live config and the template."
+  },
+  "valid": true,
+  "parse_error": null,
+  "error": null,
+  "raw_text": "{\"anomaly\": true, \"root_cause_layer\": \"CONFIG\", \"function\": \"lambda-rca-bench-CompressionFunction-kTL7GSn74As8\", \"candidates\": [\"ReservedConcurrentExecutions on lambda-rca-bench-CompressionFunction-kTL7GSn74As8\", \"ReservedConcurrentExecutions property for CompressionFunction in the application IaC template\", \"Account-level unreserved concurrency headroom for eu-north-1\"], \"explanation\": \"CompressionFunction was throttled continuously from 09:48 to 09:58 (Throttles 1 to 41 per minute, about 300 in total). Its ConcurrentExecutions stayed flat at 1 while it was invoked about 39 times per minute, with no errors or timeouts. Concurrency is pinned at a ceiling of 1, which points to a reserved concurrency of 1 rather than load. The other three functions had zero throttles and zero errors, no alarms were active, and memory and duration were normal. Log data showed no error lines, so the cause is the configured limit. I could not read the Lambda configuration or IaC template directly with the tools available, so the first candidate is inferred from the metrics and needs confirmation against the live config and the template.\"}\n",
+  "usage": {
+    "input_tokens": 12,
+    "output_tokens": 5379,
+    "cache_read_input_tokens": 153812,
+    "cache_write_input_tokens": 17106,
+    "total_tokens": 176309
+  },
+  "tools_available": [
+    "analyze_log_group",
+    "analyze_metric",
+    "cancel_logs_insight_query",
+    "describe_log_groups",
+    "execute_cwl_insights_batch",
+    "execute_log_insights_query",
+    "execute_promql_query",
+    "execute_promql_range_query",
+    "get_active_alarms",
+    "get_alarm_history",
+    "get_logs_insight_query_results",
+    "get_metric_data",
+    "get_metric_metadata",
+    "get_promql_label_values",
+    "get_promql_labels",
+    "get_promql_series",
+    "get_recommended_metric_alarms",
+    "recommend_indexes_account",
+    "recommend_indexes_loggroup"
+  ],
+  "tool_calls": [
+    {
+      "id": "toolu_01BRv93oZEhmT9N55iUBiMQD",
+      "name": "describe_log_groups",
+      "input": {
+        "log_group_name_prefix": "/aws/lambda/lambda-rca-bench",
+        "region": "eu-north-1"
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"log_group_metadata\": [\n    {\n      \"logGroupName\": \"/aws/lambda/lambda-rca-bench-CompressionFunction-kTL7GSn74As8\",\n      \"creationTime\": \"2026-10-17T14:23:46.810000+00:00\",\n      \"retentionInDays\": null,\n      \"metricFilterCount\": 0,\n      \"storedBytes\": 29032334,\n      \"kmsKeyId\": null,\n      \"dataProtectionStatus\": null,\n      \"inheritedProperties\": [],\n      \"logGroupClass\": \"STANDARD\",\n      \"logGroupArn\": \"arn:aws:logs:eu-north-1:708553018645:log-group:/aws/lambda/lambda-rca-bench-Com",
+        "chars": 2081
+      }
+    },
+    {
+      "id": "toolu_016SgA4Tq2uZs8gWM8ZLGKBR",
+      "name": "execute_cwl_insights_batch",
+      "input": {
+        "log_group_names": [
+          "/aws/lambda/lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ",
+          "/aws/lambda/lambda-rca-bench-UploaderFunction-f4370rn3xmWQ",
+          "/aws/lambda/lambda-rca-bench-ThumbnailerFunction-j15TC8zuzVoB",
+          "/aws/lambda/lambda-rca-bench-CompressionFunction-kTL7GSn74As8"
+        ],
+        "regions": [
+          "eu-north-1"
+        ],
+        "start_time": "2026-12-13T09:48:52+00:00",
+        "end_time": "2026-12-13T09:58:52+00:00",
+        "query_string": "filter @message like /(?i)(error|exception|denied|timeout|task timed out|memory|unauthorized|fail)/ | stats count(*) as n by @log, bin(1m) | sort n desc | limit 50",
+        "limit": 50
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"summary\": {\n    \"total_log_groups\": 4,\n    \"total_regions\": 1,\n    \"total_chunks\": 1,\n    \"successful_chunks\": 1,\n    \"retried_chunks\": 0,\n    \"re_chunked\": 0,\n    \"failed_chunks\": 0,\n    \"total_records_returned\": 44,\n    \"warnings\": []\n  },\n  \"results\": [\n    {\n      \"@log\": \"708553018645:/aws/lambda/lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ\",\n      \"bin(1m)\": \"2026-12-13 09:54:00.000\",\n      \"n\": \"64\",\n      \"_region\": \"eu-north-1\",\n      \"_logGroups\": \"4 log groups\"\n    },\n    {\n    ",
+        "chars": 10393
+      }
+    },
+    {
+      "id": "toolu_018EE8sSS76eaBSzxZusEj4g",
+      "name": "execute_cwl_insights_batch",
+      "input": {
+        "log_group_names": [
+          "/aws/lambda/lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ",
+          "/aws/lambda/lambda-rca-bench-UploaderFunction-f4370rn3xmWQ",
+          "/aws/lambda/lambda-rca-bench-ThumbnailerFunction-j15TC8zuzVoB",
+          "/aws/lambda/lambda-rca-bench-CompressionFunction-kTL7GSn74As8"
+        ],
+        "regions": [
+          "eu-north-1"
+        ],
+        "start_time": "2026-12-13T09:48:52+00:00",
+        "end_time": "2026-12-13T09:58:52+00:00",
+        "query_string": "filter @message like /(?i)(accessdenied|not authorized|unauthorized|task timed out|timed out|out of memory|Runtime exited|errorType|Exception|Error)/ | display @log, @message | limit 40",
+        "limit": 40
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"summary\": {\n    \"total_log_groups\": 4,\n    \"total_regions\": 1,\n    \"total_chunks\": 1,\n    \"successful_chunks\": 1,\n    \"retried_chunks\": 0,\n    \"re_chunked\": 0,\n    \"failed_chunks\": 0,\n    \"total_records_returned\": 0,\n    \"warnings\": []\n  },\n  \"results\": []\n}",
+        "chars": 263
+      }
+    },
+    {
+      "id": "toolu_01K2DZUa8cHcfyfALnn7Zq6d",
+      "name": "execute_cwl_insights_batch",
+      "input": {
+        "log_group_names": [
+          "/aws/lambda/lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ",
+          "/aws/lambda/lambda-rca-bench-UploaderFunction-f4370rn3xmWQ",
+          "/aws/lambda/lambda-rca-bench-ThumbnailerFunction-j15TC8zuzVoB",
+          "/aws/lambda/lambda-rca-bench-CompressionFunction-kTL7GSn74As8"
+        ],
+        "regions": [
+          "eu-north-1"
+        ],
+        "start_time": "2026-12-13T09:48:52+00:00",
+        "end_time": "2026-12-13T09:58:52+00:00",
+        "query_string": "filter @type = \"REPORT\" | stats count(*) as invocations, avg(@duration) as avgDur, max(@duration) as maxDur, max(@maxMemoryUsed/1000000) as maxMemMB, min(@memorySize/1000000) as memSizeMB, sum(strcontains(@message, \"Task timed out\")) as timeouts by @log",
+        "limit": 20
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"summary\": {\n    \"total_log_groups\": 4,\n    \"total_regions\": 1,\n    \"total_chunks\": 1,\n    \"successful_chunks\": 1,\n    \"retried_chunks\": 0,\n    \"re_chunked\": 0,\n    \"failed_chunks\": 0,\n    \"total_records_returned\": 4,\n    \"warnings\": []\n  },\n  \"results\": [\n    {\n      \"@log\": \"708553018645:/aws/lambda/lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ\",\n      \"invocations\": \"532\",\n      \"avgDur\": \"35.2382\",\n      \"maxDur\": \"191.18\",\n      \"maxMemMB\": \"91\",\n      \"memSizeMB\": \"256\",\n      \"timeout",
+        "chars": 1561
+      }
+    },
+    {
+      "id": "toolu_012tbk3uG6gkgsGsz2kMzLKS",
+      "name": "get_active_alarms",
+      "input": {
+        "region": "eu-north-1"
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"metric_alarms\": [],\n  \"composite_alarms\": [],\n  \"has_more_results\": false,\n  \"message\": \"No active alarms found\"\n}",
+        "chars": 119
+      }
+    },
+    {
+      "id": "toolu_01Uh8Xap7hpuaVW86fqWDymo",
+      "name": "get_metric_data",
+      "input": {
+        "region": "eu-north-1",
+        "start_time": "2026-12-13T09:48:52+00:00",
+        "end_time": "2026-12-13T09:58:52+00:00",
+        "queries": [
+          {
+            "id": "e1",
+            "metric_stat": {
+              "namespace": "AWS/Lambda",
+              "metric_name": "Errors",
+              "dimensions": [
+                {
+                  "name": "FunctionName",
+                  "value": "lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ"
+                }
+              ],
+              "statistic": "Sum"
+            },
+            "return_data": true
+          },
+          {
+            "id": "e2",
+            "metric_stat": {
+              "namespace": "AWS/Lambda",
+              "metric_name": "Errors",
+              "dimensions": [
+                {
+                  "name": "FunctionName",
+                  "value": "lambda-rca-bench-UploaderFunction-f4370rn3xmWQ"
+                }
+              ],
+              "statistic": "Sum"
+            },
+            "return_data": true
+          },
+          {
+            "id": "e3",
+            "metric_stat": {
+              "namespace": "AWS/Lambda",
+              "metric_name": "Errors",
+              "dimensions": [
+                {
+                  "name": "FunctionName",
+                  "value": "lambda-rca-bench-ThumbnailerFunction-j15TC8zuzVoB"
+                }
+              ],
+              "statistic": "Sum"
+            },
+            "return_data": true
+          },
+          {
+            "id": "e4",
+            "metric_stat": {
+              "namespace": "AWS/Lambda",
+              "metric_name": "Errors",
+              "dimensions": [
+                {
+                  "name": "FunctionName",
+                  "value": "lambda-rca-bench-CompressionFunction-kTL7GSn74As8"
+                }
+              ],
+              "statistic": "Sum"
+            },
+            "return_data": true
+          },
+          {
+            "id": "t1",
+            "metric_stat": {
+              "namespace": "AWS/Lambda",
+              "metric_name": "Throttles",
+              "dimensions": [
+                {
+                  "name": "FunctionName",
+                  "value": "lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ"
+                }
+              ],
+              "statistic": "Sum"
+            },
+            "return_data": true
+          },
+          {
+            "id": "t2",
+            "metric_stat": {
+              "namespace": "AWS/Lambda",
+              "metric_name": "Throttles",
+              "dimensions": [
+                {
+                  "name": "FunctionName",
+                  "value": "lambda-rca-bench-UploaderFunction-f4370rn3xmWQ"
+                }
+              ],
+              "statistic": "Sum"
+            },
+            "return_data": true
+          },
+          {
+            "id": "t3",
+            "metric_stat": {
+              "namespace": "AWS/Lambda",
+              "metric_name": "Throttles",
+              "dimensions": [
+                {
+                  "name": "FunctionName",
+                  "value": "lambda-rca-bench-ThumbnailerFunction-j15TC8zuzVoB"
+                }
+              ],
+              "statistic": "Sum"
+            },
+            "return_data": true
+          },
+          {
+            "id": "t4",
+            "metric_stat": {
+              "namespace": "AWS/Lambda",
+              "metric_name": "Throttles",
+              "dimensions": [
+                {
+                  "name": "FunctionName",
+                  "value": "lambda-rca-bench-CompressionFunction-kTL7GSn74As8"
+                }
+              ],
+              "statistic": "Sum"
+            },
+            "return_data": true
+          }
+        ]
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"metricDataResults\": [\n    {\n      \"id\": \"e1\",\n      \"label\": \"lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ Errors\",\n      \"statusCode\": \"Complete\",\n      \"datapoints\": [\n        {\n          \"timestamp\": \"2026-12-13T10:48:00+01:00\",\n          \"value\": 0.0\n        },\n        {\n          \"timestamp\": \"2026-12-13T10:49:00+01:00\",\n          \"value\": 0.0\n        },\n        {\n          \"timestamp\": \"2026-12-13T10:50:00+01:00\",\n          \"value\": 0.0\n        },\n        {\n          \"timestamp\": \"20",
+        "chars": 9248
+      }
+    },
+    {
+      "id": "toolu_018A7EEg8MWt9p2h3SxWaBeE",
+      "name": "get_metric_data",
+      "input": {
+        "region": "eu-north-1",
+        "start_time": "2026-12-13T09:48:52+00:00",
+        "end_time": "2026-12-13T09:58:52+00:00",
+        "queries": [
+          {
+            "id": "c1",
+            "metric_stat": {
+              "namespace": "AWS/Lambda",
+              "metric_name": "ConcurrentExecutions",
+              "dimensions": [
+                {
+                  "name": "FunctionName",
+                  "value": "lambda-rca-bench-CompressionFunction-kTL7GSn74As8"
+                }
+              ],
+              "statistic": "Maximum"
+            },
+            "return_data": true
+          },
+          {
+            "id": "i1",
+            "metric_stat": {
+              "namespace": "AWS/Lambda",
+              "metric_name": "Invocations",
+              "dimensions": [
+                {
+                  "name": "FunctionName",
+                  "value": "lambda-rca-bench-CompressionFunction-kTL7GSn74As8"
+                }
+              ],
+              "statistic": "Sum"
+            },
+            "return_data": true
+          }
+        ]
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"metricDataResults\": [\n    {\n      \"id\": \"c1\",\n      \"label\": \"ConcurrentExecutions\",\n      \"statusCode\": \"Complete\",\n      \"datapoints\": [\n        {\n          \"timestamp\": \"2026-12-13T10:48:00+01:00\",\n          \"value\": 3.0\n        },\n        {\n          \"timestamp\": \"2026-12-13T10:49:00+01:00\",\n          \"value\": 1.0\n        },\n        {\n          \"timestamp\": \"2026-12-13T10:50:00+01:00\",\n          \"value\": 1.0\n        },\n        {\n          \"timestamp\": \"2026-12-13T10:51:00+01:00\",\n      ",
+        "chars": 2276
+      }
+    },
+    {
+      "id": "toolu_01VsAd8aeXf7W56s65n12SuG",
+      "name": "execute_cwl_insights_batch",
+      "input": {
+        "log_group_names": [
+          "/aws/lambda/lambda-rca-bench-CompressionFunction-kTL7GSn74As8"
+        ],
+        "regions": [
+          "eu-north-1"
+        ],
+        "start_time": "2026-12-13T09:48:52+00:00",
+        "end_time": "2026-12-13T09:58:52+00:00",
+        "query_string": "filter @type != \"REPORT\" and @message not like /START|END/ | display @timestamp, @message | sort @timestamp desc | limit 30",
+        "limit": 30
+      },
+      "result": {
+        "status": "success",
+        "preview": "{\n  \"summary\": {\n    \"total_log_groups\": 1,\n    \"total_regions\": 1,\n    \"total_chunks\": 1,\n    \"successful_chunks\": 1,\n    \"retried_chunks\": 0,\n    \"re_chunked\": 0,\n    \"failed_chunks\": 0,\n    \"total_records_returned\": 0,\n    \"warnings\": []\n  },\n  \"results\": []\n}",
+        "chars": 263
+      }
+    }
+  ],
+  "prompt_chars": 385
+}

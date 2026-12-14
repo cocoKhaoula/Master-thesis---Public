@@ -1,0 +1,23 @@
+{
+  "window_id": "W002",
+  "started": "2026-12-12T15:06:57Z",
+  "finished": "2026-12-12T15:07:14Z",
+  "stack_drift_status": "DRIFTED",
+  "detection_status": "DETECTION_COMPLETE",
+  "drifted_resources": [
+    {
+      "logical_id": "CrudApiFunction",
+      "physical_id": "lambda-rca-bench-CrudApiFunction-QnX8DYVUvVQZ",
+      "resource_type": "AWS::Lambda::Function",
+      "status": "MODIFIED",
+      "differences": [
+        {
+          "path": "/Environment/Variables/TABLE_NAME",
+          "expected": "lambda-rca-bench-CartTable-16124ULMPVK4O",
+          "actual": "missing-table",
+          "type": "NOT_EQUAL"
+        }
+      ]
+    }
+  ]
+}
